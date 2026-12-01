@@ -107,12 +107,14 @@
 .nb .paper .stamp{display:inline-block;margin-top:22px;padding:6px 14px;border-radius:8px;font-weight:800;letter-spacing:.1em;font-size:13px}
 .nb .paper .paid{color:#059669;border:2px solid #059669}.nb .paper .unpaid{color:#b45309;border:2px solid #b45309}
 .nb .paper .foot{margin-top:26px;text-align:center;font-size:11px;color:#a3a9c0}
+.nb .cur-wrap{display:block;margin:16px 6px 0;font-size:12px;color:var(--mut)}.nb .cur-wrap select{margin-top:6px;padding:8px 10px;font-size:13px}
 @media(max-width:960px){
  .nb{grid-template-columns:1fr}
  .nb aside{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;z-index:50;border-right:0;border-bottom:1px solid var(--line);gap:8px}
  .nb .logo{padding:0 8px 0 2px;font-size:16px;white-space:nowrap}.nb .logo small,.nb .side-foot{display:none}
  .nb nav{flex-direction:row;gap:4px}.nb nav button{white-space:nowrap;width:auto;padding:8px 10px}
  .nb main{padding:20px 16px 60px}
+ .nb .cur-wrap{margin:0 0 0 4px;display:flex;align-items:center;gap:6px;white-space:nowrap}.nb .cur-wrap select{margin:0;width:auto;padding:6px 8px}
  .nb .kpis{grid-template-columns:1fr 1fr}
  .nb .grid2{grid-template-columns:1fr}
 }
@@ -145,6 +147,7 @@
    <button data-v="exp">💸 Expenses</button>
    <button data-v="set">⚙️ Settings</button>
   </nav>
+  <label class="cur-wrap">💱 Currency<select class="cur-pick" aria-label="Currency"></select></label>
   <div class="side-foot"><a href="https://num.com.np/">← num.com.np</a><br>Your data is saved privately in this browser.</div>
  </aside>
  <main></main>
@@ -159,6 +162,7 @@
  var main=root.querySelector('main'), modal=root.querySelector('.modal'), box=root.querySelector('.box'), toastEl=root.querySelector('.toast');
  var V='dash', F='all', T=null, FS=null, Y=null, VS=null;
  var CATS=['Rent','Salaries','Stock & supplies','Marketing','Internet & phone','Software','Transport','Utilities','Other'];
+ var CURS=[['NPR','Nepali Rupee'],['INR','Indian Rupee'],['USD','US Dollar'],['GBP','British Pound'],['EUR','Euro'],['AUD','Australian Dollar'],['CAD','Canadian Dollar'],['NZD','New Zealand Dollar'],['AED','UAE Dirham'],['SAR','Saudi Riyal'],['QAR','Qatari Riyal'],['KWD','Kuwaiti Dinar'],['BHD','Bahraini Dinar'],['OMR','Omani Rial'],['MYR','Malaysian Ringgit'],['SGD','Singapore Dollar'],['HKD','Hong Kong Dollar'],['JPY','Japanese Yen'],['KRW','South Korean Won'],['CNY','Chinese Yuan'],['THB','Thai Baht'],['PHP','Philippine Peso'],['IDR','Indonesian Rupiah'],['BDT','Bangladeshi Taka'],['PKR','Pakistani Rupee'],['LKR','Sri Lankan Rupee'],['CHF','Swiss Franc'],['SEK','Swedish Krona'],['NOK','Norwegian Krone'],['DKK','Danish Krone'],['ZAR','South African Rand'],['NGN','Nigerian Naira'],['BRL','Brazilian Real']];function curOpts(sel){var has=CURS.some(function(c){return c[0]===sel;});return(has?'':'<option value="'+sel+'" selected>'+sel+'</option>')+CURS.map(function(c){return '<option value="'+c[0]+'"'+(sel===c[0]?' selected':'')+'>'+c[0]+' — '+c[1]+'</option>';}).join('');}
  function p2(n){return String(n).padStart(2,'0');}
  function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
  function ym(d){return d.getFullYear()+'-'+p2(d.getMonth()+1);}
@@ -255,12 +259,12 @@
   var s=D.settings,f=function(k,l,t,full){return '<label'+(full?' class="full"':'')+'>'+l+'<input data-s="'+k+'" type="'+(t||'text')+'" value="'+esc(s[k])+'"></label>';};
   main.innerHTML=demoBar()+head('Settings','Your business details appear on every invoice')+
    '<div class="grid2"><div class="card"><h3>Business details</h3><div class="fg">'+f('name','Business name','text',true)+f('phone','Phone')+f('email','Email','email')+'<label class="full">Address<textarea data-s="address">'+esc(s.address)+'</textarea></label>'+f('pan','PAN / VAT number')+
-   '<label>Currency<select data-s="cur">'+[['NPR','NPR — Nepali Rupee'],['INR','INR — Indian Rupee'],['USD','USD — US Dollar'],['GBP','GBP — British Pound'],['EUR','EUR — Euro'],['AUD','AUD — Australian Dollar']].map(function(c){return '<option value="'+c[0]+'"'+(s.cur===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></label>'+f('tax','Default VAT %','number')+
+   '<label>Currency<select data-s="cur">'+curOpts(s.cur)+'</select></label>'+f('tax','Default VAT %','number')+
    '</div><div class="acts"><button class="btn btn-p" data-a="save-set">Save settings</button></div></div>'+
    '<div class="card"><h3>Backup &amp; data</h3><p class="sub" style="margin-bottom:14px">Everything is stored only in this browser. Download a backup regularly so you never lose your records.</p><div class="tools" style="flex-direction:column;align-items:stretch"><button class="btn btn-o" data-a="export">⬇️ Download backup</button><button class="btn btn-o" data-a="import">⬆️ Restore from backup</button><button class="btn btn-o" data-a="demo">🎲 Load demo data</button><button class="btn btn-d" data-a="fresh">🗑️ Delete all data &amp; start fresh</button></div></div></div>';
  }
 
- function render(){
+ function render(){var cp=root.querySelector('.cur-pick');if(cp)cp.innerHTML=curOpts(D.settings.cur);
   root.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===V);});
   ({dash:vDash,sales:vSales,cust:vCust,prod:vProd,exp:vExp,set:vSet}[V]||vDash)();
  }
@@ -376,6 +380,7 @@
    case 'fresh':ask('This deletes all customers, products, sales and expenses in this browser. Your business details are kept.',function(){var st=Object.assign({},D.settings);if(D.demo)st=Object.assign(st,{name:'My Business',address:'',phone:'',email:'',pan:''});D={settings:st,customers:[],products:[],sales:[],expenses:[],seq:1,demo:false};V='set';toast('All clear — add your business details first');});break;
   }
  });
+ root.addEventListener('change',function(e){if(e.target.classList.contains('cur-pick')){D.settings.cur=e.target.value;save();render();toast('Currency changed to '+e.target.value);}});
  box.addEventListener('input',saleInput);
  box.addEventListener('change',saleInput);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('on'))close();});
